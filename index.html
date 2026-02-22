@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事務所ビル 天井LED更新作業手順書</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#475569', // slate-600 (落ち着いたブルーグレー)
+                        primaryDark: '#334155', // slate-700
+                        primaryLight: '#f1f5f9', // slate-100
+                        accent: '#0f766e', // teal-700
+                        danger: '#b91c1c', // red-700
+                        warning: '#b45309', // amber-700
+                        surface: '#ffffff',
+                        background: '#f8fafc', // slate-50
+                        textMain: '#1e293b', // slate-800
+                        textMuted: '#64748b', // slate-500
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.textMain');
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Material Design Card Shadow */
+        .md-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.3s ease;
+        }
+        .md-card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Material Checkbox */
+        .md-checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            padding: 8px 0;
+        }
+        .md-checkbox-container input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+        .checkmark {
+            position: relative;
+            top: 2px;
+            left: 0;
+            height: 24px;
+            width: 24px;
+            background-color: transparent;
+            border: 2px solid theme('colors.textMuted');
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .md-checkbox-container:hover input ~ .checkmark {
+            border-color: theme('colors.primary');
+        }
+        .md-checkbox-container input:checked ~ .checkmark {
+            background-color: theme('colors.accent');
+            border-color: theme('colors.accent');
+        }
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+        .md-checkbox-container input:checked ~ .checkmark:after {
+            display: block;
+        }
+        .md-checkbox-container .checkmark:after {
+            left: 8px;
+            top: 4px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .checkbox-label {
+            margin-left: 12px;
+            font-size: 1rem;
+            line-height: 1.5;
+            transition: color 0.2s;
+        }
+        .md-checkbox-container input:checked ~ .checkbox-label {
+            color: theme('colors.textMuted');
+            text-decoration: line-through;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: white; }
+            .md-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            #progress-bar-container { display: none; }
+            .editable-input { border-bottom: none !important; }
+        }
+
+        /* Editable Input */
+        .editable-input {
+            width: 100%;
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid theme('colors.textMuted');
+            padding: 4px 0;
+            font-size: 1rem;
+            color: theme('colors.textMain');
+            transition: border-color 0.2s, border-width 0.2s;
+        }
+        .editable-input:focus {
+            outline: none;
+            border-bottom: 2px solid theme('colors.primary');
+            padding-bottom: 3px; /* ボーダーが太くなった分のガタつき防止 */
+        }
+
+        /* Editable Textarea */
+        .editable-textarea {
+            width: 100%;
+            background-color: transparent;
+            border: none;
+            resize: vertical;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 4px;
+            transition: background-color 0.2s;
+        }
+        .editable-textarea:focus {
+            outline: none;
+            background-color: theme('colors.surface');
+            border-radius: 4px;
+            box-shadow: 0 0 0 1px theme('colors.primary');
+        }
+
+        /* Editable Input Header (Dark Background) */
+        .editable-input-header {
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 2px 0;
+            color: inherit;
+            transition: border-color 0.2s;
+        }
+        .editable-input-header:focus {
+            outline: none;
+            border-bottom: 2px solid white;
+            padding-bottom: 1px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: white; }
+            .md-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            #progress-bar-container { display: none; }
+            .editable-input, .editable-input-header { border-bottom: none !important; }
+            .editable-textarea { resize: none; overflow: visible; background-color: transparent !important; box-shadow: none !important; }
+            header, header * { color: black !important; background-color: transparent !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="antialiased font-sans pb-20">
+
+    <!-- Header -->
+    <header class="bg-primary text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div class="flex items-center gap-3 flex-1">
+                <h1 class="flex-1 mr-2 sm:mr-4">
+                    <input type="text" id="document-title" class="editable-input-header text-left text-xl sm:text-2xl font-medium tracking-wide w-full min-w-[200px]" value="天井LED更新作業手順書" placeholder="タイトルを入力">
+                </h1>
+            </div>
+            <div class="text-xs sm:text-sm text-primaryLight hidden sm:block shrink-0">
+                <div class="flex items-center justify-end gap-2 mb-1">
+                    <label for="doc-number">文書番号:</label>
+                    <input type="text" id="doc-number" class="editable-input-header w-28 text-xs sm:text-sm text-right" value="EL-2026-001">
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <label for="create-date">作成日:</label>
+                    <input type="text" id="create-date" class="editable-input-header w-28 text-xs sm:text-sm text-right" value="2026年2月22日">
+                </div>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div id="progress-bar-container" class="h-1 bg-primaryDark w-full">
+            <div id="progress-bar" class="h-full bg-accent transition-all duration-300 w-0"></div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+        
+        <!-- Document Info / Meta -->
+        <section class="bg-surface rounded-lg md-card p-6 border-l-4 border-primary">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm text-textMain">
+                <div>
+                    <label for="target-site" class="font-bold text-textMuted block text-xs mb-1">対象現場</label>
+                    <input type="text" id="target-site" class="editable-input" placeholder="例: 〇〇ビル 3階〜5階 執務室" value="〇〇ビル 3階〜5階 執務室">
+                </div>
+                <div>
+                    <label for="work-manager" class="font-bold text-textMuted block text-xs mb-1">作業責任者</label>
+                    <input type="text" id="work-manager" class="editable-input" placeholder="例: 電気工事 太郎" value="電気工事 太郎">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="work-purpose" class="font-bold text-textMuted block text-xs mb-1">作業目的</label>
+                    <input type="text" id="work-purpose" class="editable-input" placeholder="例: 照度向上および省エネルギー化のためのLED照明への更新" value="照度向上および省エネルギー化のためのLED照明への更新">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="work-notes" class="font-bold text-textMuted block text-xs mb-1">注意事項</label>
+                    <div class="flex items-center text-danger font-medium w-full">
+                        <span class="material-symbols-outlined align-middle text-sm mr-1 shrink-0">warning</span>
+                        <input type="text" id="work-notes" class="editable-input flex-1 font-medium" style="color: inherit;" placeholder="注意事項を入力" value="結線作業は第二種電気工事士以上の有資格者が行うこと">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Safety First -->
+        <section class="bg-surface rounded-lg md-card p-6 border-l-4 border-warning">
+            <div class="flex items-center gap-2 mb-4 text-warning">
+                <span class="material-symbols-outlined text-2xl">health_and_safety</span>
+                <h2 class="text-xl font-medium">安全作業の基本（KY活動）</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-orange-50 p-4 rounded-md">
+                    <h3 class="font-bold text-warning mb-2 flex items-center gap-1"><span class="material-symbols-outlined text-sm">bolt</span>感電防止</h3>
+                    <ul class="list-disc pl-5 text-sm space-y-1">
+                        <li>作業前に<strong>必ず対象回路のブレーカーを遮断</strong>する。</li>
+                        <li>遮断後、検電器を用いて<strong>無電圧であることを必ず確認</strong>する。</li>
+                        <li>絶縁手袋を着用して作業を行う。</li>
+                    </ul>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-md">
+                    <h3 class="font-bold text-warning mb-2 flex items-center gap-1"><span class="material-symbols-outlined text-sm">foundation</span>墜落・転落防止</h3>
+                    <ul class="list-disc pl-5 text-sm space-y-1">
+                        <li>脚立は天板に乗らない。またがって使用しない。</li>
+                        <li>脚立は平坦で安定した場所に設置する。</li>
+                        <li>高所作業時はヘルメットのあご紐を確実に締める。</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tools and Materials -->
+        <section class="bg-surface rounded-lg md-card p-6">
+            <div class="flex items-center gap-2 mb-4 text-primary">
+                <span class="material-symbols-outlined text-2xl">home_repair_service</span>
+                <h2 class="text-xl font-medium">使用資機材チェックリスト</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">新規LED照明器具（仕様書通りか確認）</span>
+                </label>
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">検電器・テスター</span>
+                </label>
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">プラス/マイナスドライバー、ニッパー等</span>
+                </label>
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">脚立（必要高さを確保したもの）</span>
+                </label>
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">養生シート・養生テープ</span>
+                </label>
+                <label class="md-checkbox-container task-checkbox">
+                    <input type="checkbox">
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">保護具（ヘルメット、絶縁手袋、安全靴）</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Procedures -->
+        <section>
+            <h2 class="text-2xl font-medium text-primary mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined">format_list_numbered</span>
+                作業手順
+            </h2>
+
+            <div class="space-y-6">
+                <!-- Step 1 -->
+                <div class="bg-surface rounded-lg md-card p-6 border-t-4 border-primary">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shrink-0">1</div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium mb-3">作業前準備・安全確認</h3>
+                            <div class="space-y-2">
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">対象エリアの机、PC等の上を養生シートで覆う。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">分電盤にて、更新対象回路のブレーカーを「OFF」にする。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">ブレーカーに「作業中・投入禁止」の札を掲示する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">既存照明のスイッチを入れ、点灯しないことを確認する。</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-surface rounded-lg md-card p-6 border-t-4 border-primary">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shrink-0">2</div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium mb-3">既存器具の取り外し</h3>
+                            <div class="space-y-2">
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label text-danger font-medium">【重要】端子台にて検電器を使用し、確実に無電圧であることを確認する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">既存の蛍光管やカバーを取り外す。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">電源線およびアース線を器具の端子台から引き抜く。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">器具本体を天井から取り外す。（落下に注意し、2名作業を推奨）</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-surface rounded-lg md-card p-6 border-t-4 border-primary">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shrink-0">3</div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium mb-3">新規LED照明の取り付け・配線</h3>
+                            <div class="bg-slate-50 p-2 rounded mb-3 text-sm text-textMuted border border-slate-200">
+                                <textarea id="step3-note" class="editable-textarea" rows="2" placeholder="特記事項やメモを入力">※既存の配線（電源線、アース線、必要に応じて調光線）の被覆の傷みを確認し、必要に応じてストリップし直すこと。</textarea>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">新規LED器具の本体（ベース）を天井に確実に取り付ける。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">電源線（L, N）およびアース線を、新規器具の端子台の指定位置に確実に差し込む。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">配線を軽く引っ張り、抜けないことを確認する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">LEDライトバー（光源部）を本体に取り付け、確実にロックする。</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-surface rounded-lg md-card p-6 border-t-4 border-primary">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shrink-0">4</div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium mb-3">点灯確認・復旧</h3>
+                            <div class="space-y-2">
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">すべての器具の取り付け、結線が完了したことを確認する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">分電盤の「作業中」札を外し、ブレーカーを「ON」にする。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">壁スイッチを操作し、全器具が正常に点灯・消灯することを確認する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">異音、ちらつき、発煙等の異常がないか確認する。</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="bg-surface rounded-lg md-card p-6 border-t-4 border-primary">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-primary text-white rounded-full w-8 h-8 flex items-center justify-center font-bold shrink-0">5</div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-medium mb-3">清掃・片付け・報告</h3>
+                            <div class="space-y-2">
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">養生シートを撤去し、作業エリアの清掃を行う。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">旧器具や梱包材等の廃材を所定の場所に集積する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">忘れ物（工具類）がないか確認する。</span>
+                                </label>
+                                <label class="md-checkbox-container task-checkbox">
+                                    <input type="checkbox">
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">現場責任者・ビル管理会社へ作業完了の報告を行う。</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Emergency Contact -->
+        <section class="bg-surface rounded-lg md-card p-6 mt-8">
+            <h2 class="text-xl font-medium text-danger mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined">call</span>
+                緊急連絡先
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border border-slate-200 rounded p-4 flex flex-col gap-2">
+                    <label for="contact-manager-name" class="text-xs text-textMuted block">現場監督 / 作業責任者</label>
+                    <input type="text" id="contact-manager-name" class="editable-input font-bold" style="font-size: 1.125rem; padding: 0;" placeholder="名前を入力" value="電気工事 太郎">
+                    <input type="text" id="contact-manager-phone" class="editable-input font-mono tracking-wider" style="font-size: 1.125rem; padding: 0;" placeholder="電話番号を入力" value="090-XXXX-XXXX">
+                </div>
+                <div class="border border-slate-200 rounded p-4 flex flex-col gap-2">
+                    <label for="contact-facility-name" class="text-xs text-textMuted block">ビル管理センター（24時間）</label>
+                    <input type="text" id="contact-facility-name" class="editable-input font-bold" style="font-size: 1.125rem; padding: 0;" placeholder="名称を入力" value="〇〇ファシリティーズ">
+                    <input type="text" id="contact-facility-phone" class="editable-input font-mono tracking-wider" style="font-size: 1.125rem; padding: 0;" placeholder="電話番号を入力" value="03-XXXX-XXXX">
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Action Button (for printing or resetting) -->
+    <div class="fixed bottom-6 right-6 flex flex-col gap-3 print:hidden">
+        <button id="reset-btn" class="bg-surface text-primary p-3 rounded-full shadow-lg hover:bg-slate-50 focus:outline-none transition-colors border border-slate-200 flex items-center justify-center" title="チェックをリセット">
+            <span class="material-symbols-outlined">refresh</span>
+        </button>
+        <button onclick="window.print()" class="bg-accent text-white p-4 rounded-full shadow-lg hover:bg-teal-600 focus:outline-none transition-colors flex items-center justify-center" title="印刷 / PDF保存">
+            <span class="material-symbols-outlined">print</span>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.task-checkbox input[type="checkbox"]');
+            const inputs = document.querySelectorAll('.editable-input, .editable-input-header, .editable-textarea');
+            const progressBar = document.getElementById('progress-bar');
+            const resetBtn = document.getElementById('reset-btn');
+
+            // Load saved state
+            const loadState = () => {
+                const savedState = JSON.parse(localStorage.getItem('ledManualProgress')) || {};
+                checkboxes.forEach((cb, index) => {
+                    if (savedState[index]) {
+                        cb.checked = true;
+                    }
+                });
+                updateProgress();
+
+                const savedInputs = JSON.parse(localStorage.getItem('ledManualInputs')) || {};
+                inputs.forEach(input => {
+                    if (savedInputs[input.id] !== undefined) {
+                        input.value = savedInputs[input.id];
+                    }
+                });
+            };
+
+            // Save state
+            const saveState = () => {
+                const state = {};
+                checkboxes.forEach((cb, index) => {
+                    state[index] = cb.checked;
+                });
+                localStorage.setItem('ledManualProgress', JSON.stringify(state));
+
+                const inputState = {};
+                inputs.forEach(input => {
+                    inputState[input.id] = input.value;
+                });
+                localStorage.setItem('ledManualInputs', JSON.stringify(inputState));
+            };
+
+            // Update Progress Bar
+            const updateProgress = () => {
+                const total = checkboxes.length;
+                const checked = document.querySelectorAll('.task-checkbox input[type="checkbox"]:checked').length;
+                const percentage = total === 0 ? 0 : (checked / total) * 100;
+                progressBar.style.width = `${percentage}%`;
+                
+                // Change color when complete
+                if(percentage === 100) {
+                    progressBar.classList.remove('bg-accent');
+                    progressBar.classList.add('bg-teal-400');
+                } else {
+                    progressBar.classList.add('bg-accent');
+                    progressBar.classList.remove('bg-teal-400');
+                }
+            };
+
+            // Event Listeners
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', () => {
+                    updateProgress();
+                    saveState();
+                });
+            });
+
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    saveState();
+                });
+            });
+
+            resetBtn.addEventListener('click', () => {
+                if(confirm('すべてのチェックをクリアしますか？')) {
+                    checkboxes.forEach(cb => cb.checked = false);
+                    updateProgress();
+                    saveState();
+                }
+            });
+
+            // Initialize
+            loadState();
+        });
+    </script>
+</body>
+</html>
